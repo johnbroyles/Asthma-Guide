@@ -1,0 +1,1243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Asthma Guide" />
+  <meta name="theme-color" content="#0369a1" />
+  <title>Pediatric &amp; Adolescent Asthma Guideline Calculator</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230369a1'/%3E%3Cpath d='M32 16v32M16 32h32' stroke='%23ffffff' stroke-width='7' stroke-linecap='round'/%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='36' fill='%230369a1'/%3E%3Cpath d='M90 44v92M44 90h92' stroke='%23ffffff' stroke-width='18' stroke-linecap='round'/%3E%3C/svg%3E" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      background-color: #f4f6f9;
+      color: #0f172a;
+      line-height: 1.45;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Header */
+    .site-header {
+      background: #ffffff;
+      border-bottom: 1px solid #e2e8f0;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .header-inner {
+      max-width: 1152px;
+      margin: 0 auto;
+      padding: 12px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 9px;
+      background: #0369a1;
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .brand-text { min-width: 0; }
+    .brand-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: #0f172a;
+      margin: 0;
+      line-height: 1.25;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .brand-sub {
+      font-size: 11.5px;
+      color: #64748b;
+      margin: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .offline-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 10.5px;
+      font-weight: 600;
+      color: #065f46;
+      background: #ecfdf5;
+      border: 1px solid #a7f3d0;
+      padding: 2px 7px;
+      border-radius: 999px;
+      margin-left: 6px;
+      vertical-align: middle;
+    }
+
+    /* Tabs */
+    .tab-group {
+      display: flex;
+      align-items: center;
+      background: #f1f5f9;
+      padding: 4px;
+      border-radius: 9px;
+      border: 1px solid #e2e8f0;
+      flex-shrink: 0;
+    }
+    .tab-btn {
+      border: none;
+      background: transparent;
+      color: #475569;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .tab-btn:hover { color: #0f172a; }
+    .tab-btn.active {
+      background: #ffffff;
+      color: #075985;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+    }
+
+    /* Layout */
+    .container {
+      max-width: 1152px;
+      margin: 0 auto;
+      padding: 20px 16px 32px;
+    }
+    .stack > * + * { margin-top: 18px; }
+    .card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
+    .card-pad { padding: 16px 18px; }
+    .hidden { display: none !important; }
+
+    /* Presets */
+    .preset-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .preset-label {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: #64748b;
+      margin-right: 2px;
+    }
+    .preset-btn {
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 500;
+      border: 1px solid #e2e8f0;
+      background: #f8fafc;
+      color: #334155;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .preset-btn:hover {
+      background: #f0f9ff;
+      border-color: #7dd3fc;
+      color: #075985;
+    }
+
+    /* Main Grid */
+    .calc-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+    @media (min-width: 960px) {
+      .calc-grid {
+        grid-template-columns: 5fr 7fr;
+      }
+      .header-inner, .container {
+        padding-left: 24px;
+        padding-right: 24px;
+      }
+      .brand-title { font-size: 18px; }
+    }
+
+    /* Inputs */
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid #f1f5f9;
+      padding-bottom: 10px;
+      margin-bottom: 16px;
+    }
+    .panel-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: #0f172a;
+      margin: 0;
+    }
+    .link-btn {
+      background: none;
+      border: none;
+      color: #0369a1;
+      font-size: 12px;
+      font-weight: 600;
+      text-decoration: underline;
+      text-underline-offset: 2px;
+      cursor: pointer;
+      padding: 2px 4px;
+    }
+    .link-btn:hover { color: #0c4a6e; }
+
+    .field-group { margin-bottom: 16px; }
+    .field-group:last-child { margin-bottom: 0; }
+    .field-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: #334155;
+      margin-bottom: 7px;
+    }
+    .field-hint {
+      font-weight: 400;
+      color: #64748b;
+    }
+    .field-note {
+      font-size: 11px;
+      color: #64748b;
+      margin: 6px 0 0;
+      line-height: 1.35;
+    }
+
+    .grid-1 { display: grid; grid-template-columns: 1fr; gap: 6px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+    @media (max-width: 440px) {
+      .grid-pattern { grid-template-columns: 1fr; }
+      .grid-current { grid-template-columns: 1fr; }
+    }
+
+    .pill-btn {
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 500;
+      border: 1px solid #e2e8f0;
+      background: #ffffff;
+      color: #334155;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.15s ease;
+      font-family: inherit;
+    }
+    .pill-btn:hover { border-color: #0284c7; }
+    .pill-btn.text-left { text-align: left; padding: 8px 12px; }
+    .pill-btn .sub { font-size: 11px; opacity: 0.8; margin-top: 2px; }
+    .pill-btn strong { font-weight: 600; display: block; }
+    .pill-btn.pill-active {
+      background-color: #0369a1;
+      color: #ffffff;
+      border-color: #0369a1;
+      box-shadow: 0 1px 3px rgba(3, 105, 161, 0.25);
+    }
+
+    /* Results Banner */
+    .result-banner {
+      border-radius: 12px;
+      padding: 18px 20px;
+      color: #ffffff;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.1);
+    }
+    .banner-s1 { background: linear-gradient(90deg, #075985, #0284c7); }
+    .banner-s2 { background: linear-gradient(90deg, #115e59, #0d9488); }
+    .banner-s3 { background: linear-gradient(90deg, #3730a3, #4f46e5); }
+    .banner-s4 { background: linear-gradient(90deg, #5b21b6, #7c3aed); }
+    .banner-s5 { background: linear-gradient(90deg, #9f1239, #e11d48); }
+    .banner-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .banner-kicker {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: rgba(255, 255, 255, 0.82);
+    }
+    .banner-title {
+      font-size: 22px;
+      font-weight: 800;
+      margin: 2px 0 0;
+      line-height: 1.2;
+    }
+    .age-chip {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      background: rgba(255, 255, 255, 0.2);
+      color: #ffffff;
+    }
+    .drivers {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 12px;
+    }
+    .driver-pill {
+      font-size: 11px;
+      font-weight: 500;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      color: #ffffff;
+    }
+
+    /* Guideline Cards */
+    .guideline-head {
+      padding: 10px 16px;
+      background: #f8fafc;
+      border-bottom: 1px solid #e2e8f0;
+      border-radius: 12px 12px 0 0;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .guideline-head-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .dot-emerald { background: #059669; }
+    .dot-indigo { background: #4f46e5; }
+    .dot-sky { background: #0284c7; }
+    .dot-slate { background: #94a3b8; }
+    .guideline-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: #0f172a;
+      margin: 0;
+    }
+    .badge {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 5px;
+      border: 1px solid transparent;
+    }
+    .badge-emerald { background: #ecfdf5; color: #065f46; border-color: #a7f3d0; }
+    .badge-indigo { background: #eef2ff; color: #3730a3; border-color: #c7d2fe; }
+    .badge-sky { background: #f0f9ff; color: #075985; border-color: #bae6fd; }
+    .badge-slate { background: #f1f5f9; color: #475569; border-color: #cbd5e1; }
+    .guideline-body { padding: 14px 16px; }
+    .rec-main {
+      font-size: 14px;
+      font-weight: 600;
+      color: #0f172a;
+      margin: 0 0 6px;
+      line-height: 1.4;
+    }
+    .rec-detail {
+      font-size: 12.5px;
+      color: #475569;
+      margin: 0;
+      line-height: 1.5;
+    }
+
+    /* Practical Notes */
+    .notes-box {
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-radius: 12px;
+      padding: 14px 16px;
+    }
+    .notes-head {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      margin-bottom: 8px;
+    }
+    .notes-title {
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #78350f;
+      margin: 0;
+    }
+    .notes-list {
+      margin: 0;
+      padding-left: 18px;
+      font-size: 12.5px;
+      color: #451a03;
+      line-height: 1.5;
+    }
+    .notes-list li + li { margin-top: 5px; }
+
+    /* Counseling Script */
+    .script-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .copy-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #334155;
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      padding: 5px 10px;
+      cursor: pointer;
+    }
+    .copy-btn:hover {
+      background: #f0f9ff;
+      color: #075985;
+      border-color: #7dd3fc;
+    }
+    .script-text {
+      font-size: 13px;
+      color: #334155;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 12px 14px;
+      margin: 0;
+      font-style: italic;
+      line-height: 1.55;
+    }
+
+    /* Matrix */
+    .matrix-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .mfilter-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .mfilter-btn {
+      border: none;
+      padding: 5px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      background: #f1f5f9;
+      color: #334155;
+      cursor: pointer;
+    }
+    .mfilter-btn:hover { background: #e2e8f0; }
+    .mfilter-btn.active {
+      background: #0369a1;
+      color: #ffffff;
+    }
+    .matrix-scroll {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+    table.matrix {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 680px;
+      font-size: 12px;
+      color: #334155;
+    }
+    table.matrix th {
+      text-align: left;
+      padding: 10px 12px;
+      background: #f8fafc;
+      border-bottom: 2px solid #e2e8f0;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #475569;
+    }
+    table.matrix td {
+      padding: 12px;
+      border-bottom: 1px solid #e2e8f0;
+      vertical-align: top;
+      line-height: 1.48;
+    }
+    table.matrix tr:hover td { background: #f8fafc; }
+    .age-tag {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 5px;
+      font-size: 11px;
+      font-weight: 700;
+      border: 1px solid;
+      white-space: nowrap;
+    }
+    .tag-amber { background: #fffbeb; color: #92400e; border-color: #fde68a; }
+    .tag-purple { background: #faf5ff; color: #6b21a8; border-color: #e9d5ff; }
+    .tag-sky { background: #f0f9ff; color: #075985; border-color: #bae6fd; }
+    .muted-italic { color: #94a3b8; font-style: italic; }
+
+    .disclaimer-box {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 14px 16px;
+      font-size: 12px;
+      color: #475569;
+      line-height: 1.5;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 50;
+      background: #0f172a;
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 10px 14px;
+      border-radius: 8px;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.25);
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1 class="brand-title">
+            Asthma Guideline Comparator
+            <span class="offline-pill">Offline-Ready</span>
+          </h1>
+          <p class="brand-sub">NAEPP 2020 &middot; GINA 2026 &middot; ATS 2026/2027 (ICS-Reliever Update)</p>
+        </div>
+      </div>
+
+      <nav class="tab-group" aria-label="View mode">
+        <button id="tab-calc" type="button" class="tab-btn active">Calculator</button>
+        <button id="tab-matrix" type="button" class="tab-btn">Full Matrix</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- CALCULATOR VIEW -->
+    <section id="view-calc" class="stack">
+      <div class="card card-pad">
+        <div class="preset-row">
+          <span class="preset-label">Quick Cases:</span>
+          <button type="button" data-preset="viral4" class="preset-btn">4 yo viral-only (Sept–Apr)</button>
+          <button type="button" data-preset="viral8" class="preset-btn">8 yo viral-only</button>
+          <button type="button" data-preset="maya15" class="preset-btn">15 yo Step 1 (occasional)</button>
+          <button type="button" data-preset="step2teen" class="preset-btn">15 yo Step 2 (3–4 d/wk)</button>
+          <button type="button" data-preset="step3teen" class="preset-btn">16 yo Step 3–4 (daily)</button>
+        </div>
+      </div>
+
+      <div class="calc-grid">
+        <!-- LEFT: Inputs -->
+        <div class="card card-pad">
+          <div class="panel-header">
+            <h2 class="panel-title">Patient Profile</h2>
+            <button id="btn-reset" type="button" class="link-btn">Reset</button>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label">Age Group</label>
+            <div class="grid-3">
+              <button type="button" data-field="age" data-value="0-4" class="pill-btn">0–4 yrs</button>
+              <button type="button" data-field="age" data-value="5-11" class="pill-btn">5–11 yrs</button>
+              <button type="button" data-field="age" data-value="12+" class="pill-btn">&ge;12 yrs</button>
+            </div>
+            <p id="age-boundary-note" class="field-note"></p>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label">Symptom Pattern</label>
+            <div class="grid-2 grid-pattern">
+              <button type="button" data-field="pattern" data-value="viral" class="pill-btn text-left">
+                <strong>Viral-only flares</strong>
+                <div class="sub">Clear between colds</div>
+              </button>
+              <button type="button" data-field="pattern" data-value="ongoing" class="pill-btn text-left">
+                <strong>Between-cold symptoms</strong>
+                <div class="sub">Allergens, exercise, etc.</div>
+              </button>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label">Daytime Symptoms / SABA Use</label>
+            <div class="grid-2">
+              <button type="button" data-field="daytime" data-value="1" class="pill-btn">&le;2 days/week</button>
+              <button type="button" data-field="daytime" data-value="2" class="pill-btn">&gt;2 d/wk (not daily)</button>
+              <button type="button" data-field="daytime" data-value="3" class="pill-btn">Daily</button>
+              <button type="button" data-field="daytime" data-value="4" class="pill-btn">Throughout the day</button>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label">
+              Nighttime Awakenings
+              <span id="night-age-hint" class="field-hint"></span>
+            </label>
+            <div class="grid-2">
+              <button type="button" data-field="night" data-value="1" id="night-opt-1" class="pill-btn">0</button>
+              <button type="button" data-field="night" data-value="2" id="night-opt-2" class="pill-btn">1–2&times;/mo</button>
+              <button type="button" data-field="night" data-value="3" id="night-opt-3" class="pill-btn">3–4&times;/mo</button>
+              <button type="button" data-field="night" data-value="4" id="night-opt-4" class="pill-btn">&gt;1&times;/wk</button>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label">Activity Limitation</label>
+            <div class="grid-4">
+              <button type="button" data-field="activity" data-value="1" class="pill-btn">None</button>
+              <button type="button" data-field="activity" data-value="2" class="pill-btn">Minor</button>
+              <button type="button" data-field="activity" data-value="3" class="pill-btn">Some</button>
+              <button type="button" data-field="activity" data-value="4" class="pill-btn">Extreme</button>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label">Oral Steroid Flares / Wheeze History</label>
+            <div class="grid-1">
+              <button type="button" data-field="flares" data-value="1" id="flare-opt-1" class="pill-btn text-left">0–1 steroid flares/year</button>
+              <button type="button" data-field="flares" data-value="2" id="flare-opt-2" class="pill-btn text-left">&ge;2 steroid flares/year</button>
+              <button type="button" data-field="flares" data-value="3" id="flare-opt-3" class="pill-btn text-left">Frequent / severe flares despite daily controller</button>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label">Current Baseline Regimen</label>
+            <div class="grid-3 grid-current">
+              <button type="button" data-field="current" data-value="none" class="pill-btn">None / SABA</button>
+              <button type="button" data-field="current" data-value="ics" class="pill-btn">Daily ICS</button>
+              <button type="button" data-field="current" data-value="ics-laba" class="pill-btn">ICS-LABA / High</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- RIGHT: Outputs -->
+        <div class="stack">
+          <div id="result-banner" class="result-banner banner-s1">
+            <div class="banner-top">
+              <div>
+                <div class="banner-kicker">Estimated Classification</div>
+                <div id="result-step-title" class="banner-title">Step 1 &mdash; Intermittent</div>
+              </div>
+              <span id="result-age-chip" class="age-chip">0–4 yrs</span>
+            </div>
+            <div id="result-drivers" class="drivers"></div>
+          </div>
+
+          <div class="card">
+            <div class="guideline-head">
+              <div class="guideline-head-left">
+                <span class="dot dot-emerald"></span>
+                <h3 class="guideline-title">NAEPP 2020 Focused Updates (U.S.)</h3>
+              </div>
+              <span class="badge badge-emerald">Primary U.S. Anchor</span>
+            </div>
+            <div class="guideline-body">
+              <p id="naepp-rec" class="rec-main"></p>
+              <p id="naepp-detail" class="rec-detail"></p>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="guideline-head">
+              <div class="guideline-head-left">
+                <span class="dot dot-indigo"></span>
+                <h3 class="guideline-title">GINA 2026 Strategy Report (Global)</h3>
+              </div>
+              <span class="badge badge-indigo">International Standard</span>
+            </div>
+            <div class="guideline-body">
+              <p id="gina-rec" class="rec-main"></p>
+              <p id="gina-detail" class="rec-detail"></p>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="guideline-head">
+              <div class="guideline-head-left">
+                <span id="ats-dot" class="dot dot-slate"></span>
+                <h3 class="guideline-title">ATS 2026/2027 Guideline (ICS Relievers)</h3>
+              </div>
+              <span id="ats-badge" class="badge badge-slate">Out of Scope</span>
+            </div>
+            <div class="guideline-body">
+              <p id="ats-rec" class="rec-main"></p>
+              <p id="ats-detail" class="rec-detail"></p>
+            </div>
+          </div>
+
+          <div class="notes-box">
+            <div class="notes-head">
+              <svg width="16" height="16" fill="none" stroke="#b45309" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z" />
+              </svg>
+              <h3 class="notes-title">U.S. Prescribing &amp; Safety Notes</h3>
+            </div>
+            <ul id="practical-notes" class="notes-list"></ul>
+          </div>
+
+          <div class="card card-pad">
+            <div class="script-head">
+              <h3 class="panel-title">Suggested Family / Patient Talking Points</h3>
+              <button id="btn-copy-script" type="button" class="copy-btn">
+                <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                </svg>
+                Copy Script
+              </button>
+            </div>
+            <p id="counseling-script" class="script-text"></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FULL MATRIX VIEW -->
+    <section id="view-matrix" class="hidden stack">
+      <div class="card card-pad">
+        <div class="matrix-head">
+          <div>
+            <h2 class="panel-title" style="font-size:16px;">All-Ages Guideline Comparison Matrix</h2>
+            <p class="brand-sub" style="margin-top:2px;">Side-by-side summary of why recommendations diverge across age groups and steps.</p>
+          </div>
+          <div class="mfilter-group">
+            <button type="button" data-mfilter="all" class="mfilter-btn active">All Ages</button>
+            <button type="button" data-mfilter="0-4" class="mfilter-btn">0–4 yrs</button>
+            <button type="button" data-mfilter="5-11" class="mfilter-btn">5–11 yrs</button>
+            <button type="button" data-mfilter="12+" class="mfilter-btn">&ge;12 yrs</button>
+          </div>
+        </div>
+
+        <div class="matrix-scroll">
+          <table class="matrix">
+            <thead>
+              <tr>
+                <th style="width:11%;">Age</th>
+                <th style="width:14%;">Step / Pattern</th>
+                <th style="width:25%;">NAEPP 2020 (U.S.)</th>
+                <th style="width:25%;">GINA 2026 (Global)</th>
+                <th style="width:25%;">ATS 2026/2027</th>
+              </tr>
+            </thead>
+            <tbody id="matrix-body"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="disclaimer-box">
+        <strong style="color:#1e293b;">Sources &amp; Key Caveat:</strong> Summarized from the uploaded ATS Clinical Practice Guideline (<em>Am J Respir Crit Care Med</em> 2027; 213(1):24–43), NHLBI NAEPP 2020 Focused Updates, and GINA 2026 Strategy Report. Note that page 2 of the published ATS guideline contains a printing typo reading &ldquo;&ge;2 years old&rdquo; for Recommendations 2 and 6; Table 1, Table 6, and the full evidence synthesis confirm all ATS recommendations apply to <strong>&ge;12 years old</strong>. For clinical education and guideline comparison&mdash;always individualize prescribing and written Asthma Action Plans.
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script>
+    const state = {
+      age: '0-4',
+      pattern: 'viral',
+      daytime: '1',
+      night: '1',
+      activity: '1',
+      flares: '1',
+      current: 'none'
+    };
+
+    const PRESETS = {
+      viral4: { age: '0-4', pattern: 'viral', daytime: '1', night: '1', activity: '1', flares: '2', current: 'none' },
+      viral8: { age: '5-11', pattern: 'viral', daytime: '1', night: '1', activity: '1', flares: '1', current: 'none' },
+      maya15: { age: '12+', pattern: 'viral', daytime: '1', night: '1', activity: '1', flares: '1', current: 'none' },
+      step2teen: { age: '12+', pattern: 'ongoing', daytime: '2', night: '2', activity: '2', flares: '2', current: 'none' },
+      step3teen: { age: '12+', pattern: 'ongoing', daytime: '3', night: '3', activity: '3', flares: '2', current: 'ics' }
+    };
+
+    const MATRIX_ROWS = [
+      {
+        age: '0–4',
+        step: 'Step 1\n(Viral-only)',
+        naepp: 'Recurrent viral wheeze (\u22653 lifetime or \u22652/yr, clear between): 7–10 day daily ICS course started at URI onset + PRN SABA. Otherwise PRN SABA.',
+        gina: 'Confirm wheeze & response. PRN SABA; consider short-course high-dose ICS at viral onset only if intermittent severe episodes & closely supervised.',
+        ats: 'Out of scope (\u226512 yrs only).'
+      },
+      {
+        age: '0–4',
+        step: 'Step 2\n(Mild persistent)',
+        naepp: 'Daily low-dose ICS + PRN SABA.',
+        gina: 'Daily low-dose ICS + PRN SABA preferred (reassess every 3–6 mo).',
+        ats: 'Out of scope (\u226512 yrs only).'
+      },
+      {
+        age: '0–4',
+        step: 'Step 3–4\n(Mod–severe)',
+        naepp: 'Age 4 only: SMART with ICS-formoterol (low/med dose). Ages 0–3: daily med-dose ICS or low-dose ICS + LABA/montelukast + PRN SABA.',
+        gina: 'Double low-dose ICS (or low-dose ICS + LTRA) + PRN SABA; specialist referral for Step 4.',
+        ats: 'Out of scope (\u226512 yrs only).'
+      },
+      {
+        age: '5–11',
+        step: 'Step 1\n(Intermittent)',
+        naepp: 'PRN SABA alone. (URI-triggered 7–10 day ICS protocol was not extended to ages 5–11.)',
+        gina: 'AIR with low-dose ICS-formoterol PRN (new 2026 option) OR low-dose ICS taken whenever SABA is used.',
+        ats: 'Out of scope (\u226512 yrs only).'
+      },
+      {
+        age: '5–11',
+        step: 'Step 2\n(Mild persistent)',
+        naepp: 'Daily low-dose ICS + PRN SABA.',
+        gina: 'Daily low-dose ICS + PRN SABA, OR low-dose ICS-formoterol AIR-only (new 2026 option for Steps 1–2).',
+        ats: 'Out of scope (\u226512 yrs only).'
+      },
+      {
+        age: '5–11',
+        step: 'Step 3–4\n(Mod–severe)',
+        naepp: 'Low-dose (Step 3) or med-dose (Step 4) ICS-formoterol SMART (max 8 total puffs/day).',
+        gina: 'Age 6–11: Low-dose ICS-formoterol MART preferred if AIR-only or daily ICS insufficient.',
+        ats: 'Out of scope (\u226512 yrs only).'
+      },
+      {
+        age: '12+',
+        step: 'Step 1\n(Intermittent)',
+        naepp: 'PRN SABA alone (not updated for ICS-formoterol in 2020).',
+        gina: 'Track 1 (preferred): PRN low-dose ICS-formoterol. Track 2: ICS-SABA PRN or ICS taken whenever SABA is used.',
+        ats: 'STRONG: PRN ICS-formoterol (high certainty) or PRN ICS-SABA (moderate certainty) over SABA alone.'
+      },
+      {
+        age: '12+',
+        step: 'Step 2\n(Mild persistent)',
+        naepp: 'Daily low-dose ICS + PRN SABA, OR concomitant PRN ICS + SABA.',
+        gina: 'Track 1: PRN low-dose ICS-formoterol. Track 2: Daily low-dose ICS + PRN SABA/ICS-SABA.',
+        ats: 'STRONG vs SABA alone. CONDITIONAL (low certainty): PRN ICS-formoterol or PRN ICS+SABA over scheduled ICS + PRN SABA.'
+      },
+      {
+        age: '12+',
+        step: 'Step 3–5\n(Mod–severe)',
+        naepp: 'Steps 3–4: ICS-formoterol SMART (max 12 puffs/day). Step 5: Med–high ICS-LABA + LAMA + PRN SABA.',
+        gina: 'Track 1: ICS-formoterol MART (low at Step 3, med at Step 4, + LAMA/biologic at Step 5).',
+        ats: 'STRONG (moderate certainty): ICS-formoterol MART over ICS-LABA + SABA. CONDITIONAL (low certainty): ICS-LABA + PRN ICS+SABA over ICS-LABA + SABA.'
+      }
+    ];
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => el.classList.add('hidden'), 2400);
+    }
+
+    function updateAgeLabels() {
+      const hint = document.getElementById('night-age-hint');
+      const n1 = document.getElementById('night-opt-1');
+      const n2 = document.getElementById('night-opt-2');
+      const n3 = document.getElementById('night-opt-3');
+      const n4 = document.getElementById('night-opt-4');
+      const f2 = document.getElementById('flare-opt-2');
+      const note = document.getElementById('age-boundary-note');
+
+      if (state.age === '0-4') {
+        hint.textContent = '(0–4 yr cutoffs)';
+        n1.textContent = '0';
+        n2.textContent = '1–2\u00d7/mo';
+        n3.textContent = '3–4\u00d7/mo';
+        n4.textContent = '>1\u00d7/wk';
+        f2.textContent = '\u22652 flares in 6 mo (or \u22653 viral wheeze episodes/lifetime)';
+        note.textContent = 'At age 4 specifically, NAEPP 2020 allows SMART (ICS-formoterol) if stepping up to Step 3–4.';
+      } else if (state.age === '5-11') {
+        hint.textContent = '(5–11 yr cutoffs)';
+        n1.textContent = '\u22642\u00d7/mo';
+        n2.textContent = '3–4\u00d7/mo';
+        n3.textContent = '>1\u00d7/wk';
+        n4.textContent = 'Often / nightly';
+        f2.textContent = '\u22652 oral steroid flares/year';
+        note.textContent = 'GINA 2026 expanded anti-inflammatory reliever (AIR) recommendations down to age \u22656 yrs.';
+      } else {
+        hint.textContent = '(\u226512 yr cutoffs)';
+        n1.textContent = '\u22642\u00d7/mo';
+        n2.textContent = '3–4\u00d7/mo';
+        n3.textContent = '>1\u00d7/wk';
+        n4.textContent = 'Often / nightly';
+        f2.textContent = '\u22652 oral steroid flares/year';
+        note.textContent = 'Fully covered by the 2026/2027 ATS ICS-reliever guideline.';
+      }
+    }
+
+    function computeStep() {
+      const d = Number(state.daytime);
+      const n = Number(state.night);
+      const a = Number(state.activity);
+      const f = Number(state.flares);
+
+      const drivers = [];
+      let rawStep = Math.max(d, n, a);
+
+      if (f === 2) {
+        if (state.age === '0-4' && state.pattern === 'viral' && rawStep === 1) {
+          drivers.push('Recurrent viral wheeze (clear between)');
+        } else {
+          if (rawStep < 2) rawStep = 2;
+          drivers.push('\u22652 steroid flares');
+        }
+      }
+      if (f === 3) {
+        rawStep = Math.max(rawStep, 4);
+        drivers.push('Frequent/severe flares');
+      }
+
+      if (d >= 2) drivers.push(d === 2 ? 'Daytime >2 d/wk' : d === 3 ? 'Daily symptoms' : 'Throughout day');
+      if (n >= 2) {
+        if (state.age === '0-4') {
+          drivers.push(n === 2 ? 'Night 1–2\u00d7/mo' : n === 3 ? 'Night 3–4\u00d7/mo' : 'Night >1\u00d7/wk');
+        } else {
+          drivers.push(n === 2 ? 'Night 3–4\u00d7/mo' : n === 3 ? 'Night >1\u00d7/wk' : 'Frequent nights');
+        }
+      }
+      if (a >= 2) drivers.push(a === 2 ? 'Minor activity limit' : a === 3 ? 'Some activity limit' : 'Extreme limit');
+
+      if (state.current === 'ics' && rawStep >= 2 && f >= 2) {
+        rawStep = Math.max(rawStep, 3);
+        drivers.push('Uncontrolled on daily ICS');
+      } else if (state.current === 'ics-laba' && (rawStep >= 2 || f >= 2)) {
+        rawStep = Math.max(rawStep, 4);
+        drivers.push('On ICS-LABA');
+        if (f === 3 || (rawStep === 4 && d === 4)) rawStep = 5;
+      }
+
+      if (drivers.length === 0) {
+        drivers.push(state.pattern === 'viral' ? 'Viral-only, well between colds' : 'Low symptom burden');
+      }
+
+      const labels = {
+        1: 'Step 1 \u2014 Intermittent',
+        2: 'Step 2 \u2014 Mild Persistent',
+        3: 'Step 3 \u2014 Moderate Persistent',
+        4: 'Step 4 \u2014 Moderate-to-Severe',
+        5: 'Step 5 \u2014 Severe Persistent'
+      };
+
+      return { step: rawStep, label: labels[rawStep], drivers };
+    }
+
+    function getRecommendations(res) {
+      const { step } = res;
+      const isViral = state.pattern === 'viral';
+      const age = state.age;
+
+      let naeppRec = '', naeppDetail = '';
+      let ginaRec = '', ginaDetail = '';
+      let atsRec = '', atsDetail = '', atsBadge = 'Out of Scope', atsBadgeClass = 'badge badge-slate', atsDot = 'dot dot-slate';
+      let notes = [];
+      let script = '';
+
+      if (age === '0-4') {
+        if (step === 1 && isViral) {
+          naeppRec = 'Short (7–10 day) daily ICS course started at the onset of a viral respiratory infection + as-needed SABA.';
+          naeppDetail = 'For children 0–4 yrs with recurrent viral-triggered wheezing (\u22653 lifetime episodes or \u22652 in the past year) who have NO symptoms between colds and are not on a daily controller. Stop ICS once the 7–10 day course is finished.';
+          ginaRec = 'Confirm wheeze and treatment response; PRN SABA for mild flares. Consider intermittent high-dose ICS at viral onset only with clear written instructions and close follow-up.';
+          ginaDetail = 'GINA 2026 emphasizes stewardship of oral steroids and confirming true wheezing with documented bronchodilator/clinical response.';
+          notes.push('Requires caregivers to recognize early URI signs (runny nose, mild cough) and follow a written Asthma Action Plan.');
+          notes.push('Track linear growth regularly if repeated short courses of high-dose ICS are needed.');
+          notes.push('Step up to daily low-dose ICS if symptoms develop between colds or flares remain frequent.');
+          script = '"Because your child only wheezes during viral colds and feels great between illnesses, we don\u2019t need a daily inhaler year-round. At the very first sign of a cold, start the 7-to-10-day course of the controller inhaler/nebulizer twice a day, and use albuterol as needed for coughing or wheezing. Stop the controller after 10 days once they\u2019re better."';
+        } else if (step === 1) {
+          naeppRec = 'As-needed SABA (albuterol) via spacer/mask or nebulizer.';
+          naeppDetail = 'If recurrent viral-triggered wheezing develops (\u22653 lifetime or \u22652/yr), switch to the 7–10 day URI-triggered ICS course + PRN SABA.';
+          ginaRec = 'PRN SABA; confirm diagnosis and review triggers, inhaler technique, and written action plan.';
+          ginaDetail = 'Reassess in 3 months; if symptoms increase or oral steroids are required, step up to daily low-dose ICS.';
+          notes.push('Use a pMDI with valved holding chamber (spacer) and facemask when appropriate.');
+          notes.push('Check symptom frequency every visit—in 0–4 yrs, even 1–2 nighttime awakenings/month moves to Step 2.');
+          script = '"Since symptoms are very infrequent and mild, we\u2019ll stick with albuterol only when needed for coughing or wheezing. Let us know if colds start triggering frequent flares or nighttime coughing so we can add a short steroid course during illnesses."';
+        } else if (step === 2) {
+          naeppRec = 'Daily low-dose ICS + as-needed SABA.';
+          naeppDetail = 'Preferred controller for mild persistent symptoms in ages 0–4 (e.g., symptoms >2 days/week or any nighttime awakenings 1–2\u00d7/month). Reassess in 4–6 weeks.';
+          ginaRec = 'Daily low-dose ICS + as-needed SABA preferred.';
+          ginaDetail = 'Check adherence, spacer/mask technique, and environmental triggers before escalating further.';
+          notes.push('Monitor linear growth routinely on daily ICS; use the lowest effective dose once well controlled for \u22653 months.');
+          notes.push('Intermittent URI-triggered ICS is NOT recommended for children who have symptoms between colds.');
+          script = '"Because symptoms are showing up more than twice a week or waking them up at night, a low-dose daily inhaler helps calm the underlying airway swelling so they stay comfortable between colds. Keep albuterol for quick relief as needed."';
+        } else {
+          naeppRec = 'Ages 0–3: Daily medium-dose ICS + PRN SABA (or low-dose ICS + LABA/LTRA). Age 4 ONLY: SMART with ICS-formoterol.';
+          naeppDetail = 'Consult an asthma specialist when Step 3 or higher is needed in children under 5.';
+          ginaRec = 'Double low-dose ICS + PRN SABA (Step 3), or refer to specialist (Step 4).';
+          ginaDetail = 'Assess technique, adherence, comorbidities, and confirm the diagnosis before escalating.';
+          notes.push('Only formoterol (rapid-onset LABA) is used for SMART therapy—never other LABAs.');
+          notes.push('Pediatric pulmonology/allergy referral is recommended at Step 3+ for ages 0–4.');
+          script = '"These symptoms are frequent enough that we should strengthen the daily controller plan and consider checking in with a pediatric asthma specialist to make sure we have the safest, simplest long-term regimen."';
+        }
+        atsRec = 'Not applicable \u2014 ATS 2026/2027 guideline covers patients \u226512 years only.';
+        atsDetail = 'Despite a printing typo on page 2 (\u201c\u22652 yrs\u201d for Recs 2 & 6), Table 1, Table 6, and the evidence review confirm no children under 12 are included. The guideline lists children/adolescents as a priority research gap (Table 5).';
+      } else if (age === '5-11') {
+        if (step === 1) {
+          naeppRec = 'As-needed SABA alone.';
+          naeppDetail = 'Key U.S. gap: NAEPP 2020 did NOT extend the 0–4 URI-triggered 7–10 day ICS protocol to ages 5–11, and did not evaluate as-needed ICS-formoterol for Step 1.';
+          ginaRec = 'Ages 6–11: AIR with low-dose budesonide-formoterol PRN (new 2026 option) OR low-dose ICS taken whenever SABA is used.';
+          ginaDetail = 'GINA 2026 expanded its move away from SABA-only therapy down to children \u22656 years old to reduce exacerbations.';
+          notes.push('Big guideline divergence for 5–11 yrs: NAEPP 2020 allows SABA-only at Step 1, while GINA 2026 recommends ICS-containing reliever therapy for \u22656 yrs.');
+          notes.push('Fixed-dose ICS-SABA and ICS-formoterol as-needed-only are NOT FDA-approved for this age group in the U.S.');
+          notes.push('If viral-only flares are causing steroid bursts, many clinicians consider a written action plan pairing low-dose ICS whenever SABA is used (off-label / GINA-aligned).');
+          script = '"U.S. guidelines currently allow plain albuterol when symptoms are rare at this age, while newer global guidelines recommend pairing a small dose of anti-inflammatory inhaler whenever albuterol is needed to prevent bigger flares. Let\u2019s talk through which plan feels safest and simplest for your family."';
+        } else if (step === 2) {
+          naeppRec = 'Daily low-dose ICS + as-needed SABA.';
+          naeppDetail = 'Check inhaler technique, spacer use, and seasonal/allergic triggers. Reassess in 4–6 weeks.';
+          ginaRec = 'Daily low-dose ICS + PRN SABA, OR low-dose budesonide-formoterol AIR-only (new 2026 option for Steps 1–2).';
+          ginaDetail = 'GINA 2026 positions low-dose ICS-formoterol AIR-only as an alternative to daily ICS in ages 6–11 with mild asthma.';
+          notes.push('Monitor height/growth regularly when prescribing daily ICS in school-age children.');
+          notes.push('Rinse and spit after ICS use to prevent thrush or hoarseness.');
+          script = '"Since symptoms are happening more than twice a week or disrupting sleep, a low-dose daily inhaler is the standard U.S. approach to keep the airways calm so your child needs albuterol much less often."';
+        } else {
+          naeppRec = step >= 5
+            ? 'Daily high-dose ICS-LABA (or med-high + add-on) + PRN SABA; specialist referral.'
+            : 'SMART: Daily & as-needed ICS-formoterol (low-dose at Step 3, medium-dose at Step 4; max 8 total puffs/day).';
+          naeppDetail = 'NAEPP 2020 prefers single-inhaler ICS-formoterol MART over higher-dose fixed ICS-LABA + PRN SABA.';
+          ginaRec = 'Ages 6–11: Low-dose ICS-formoterol MART (Step 3–4); specialist referral/add-on therapy for uncontrolled Step 4–5.';
+          ginaDetail = 'Prioritize oral corticosteroid stewardship and confirm technique/adherence before stepping up.';
+          notes.push('Use ONLY formoterol-containing ICS-LABA for MART (never salmeterol or vilanterol as a reliever).');
+          notes.push('Insurance may cap canisters at 1/month; prescribe 2 canisters/month when using SMART.');
+          notes.push('Max 8 total puffs/day of ICS-formoterol in ages 4–11 (per NAEPP 2020).');
+          script = '"Instead of juggling two separate inhalers, this single inhaler works both every day to keep inflammation down and as needed for sudden tightness. Just make sure we stay under 8 total puffs in a day and check in right away if symptoms spike."';
+        }
+        atsRec = 'Not applicable \u2014 ATS 2026/2027 guideline covers patients \u226512 years only.';
+        atsDetail = 'Do not rely on the page 2 summary typo (\u201c\u22652 yrs\u201d). All 6 PICO evaluations in the ATS guideline target adolescents and adults \u226512 yrs.';
+      } else {
+        atsDot = 'dot dot-sky';
+        if (step <= 2) {
+          atsBadge = step === 1 ? 'Strong Rec (Q1 & Q3)' : 'Strong vs SABA / Cond vs Daily';
+          atsBadgeClass = 'badge badge-sky';
+          if (step === 1) {
+            naeppRec = 'As-needed SABA alone (2020 update did not review ICS-formoterol for Step 1).';
+            naeppDetail = 'This is now outdated compared with both GINA 2026 and the ATS 2026/2027 guideline.';
+            ginaRec = 'Track 1 (preferred): PRN low-dose ICS-formoterol. Track 2: PRN ICS-SABA or ICS whenever SABA is used.';
+            ginaDetail = 'Do not use SABA-only treatment in adolescents/adults.';
+            atsRec = 'As-needed ICS-formoterol (Strong, high certainty) OR as-needed ICS-SABA (Strong, moderate certainty) over SABA alone.';
+            atsDetail = 'No daily controller required. Both options markedly reduce severe exacerbations (RR 0.46 for ICS-formoterol; RR 0.55 for ICS-SABA) and systemic steroid exposure vs SABA alone.';
+          } else {
+            naeppRec = 'Daily low-dose ICS + PRN SABA, OR concomitant PRN ICS + SABA.';
+            naeppDetail = 'NAEPP 2020 did not review as-needed ICS-formoterol at Step 2.';
+            ginaRec = 'Track 1 (preferred): PRN low-dose ICS-formoterol. Track 2: Daily low-dose ICS + PRN SABA/ICS-SABA.';
+            ginaDetail = 'Either approach reduces severe exacerbations relative to SABA alone.';
+            atsRec = 'PRN ICS-formoterol or PRN ICS+SABA over SABA alone (Strong). Over scheduled daily ICS + PRN SABA (Conditional, low certainty).';
+            atsDetail = 'Shared decision-making: daily ICS slightly improves symptom-free days (below MCID), while as-needed ICS lowers cumulative steroid exposure and avoids daily inhaler burden.';
+          }
+          notes.push('U.S. regulatory note: ICS-formoterol (e.g., Symbicort) is NOT FDA-approved as a reliever—label still reads "not indicated for relief of acute bronchospasm." Warn patients before pharmacy pickup.');
+          notes.push('Budesonide-albuterol (Airsupra) is FDA-approved (2023) for as-needed use; adolescent-specific trial NCT06307665 is underway, and cost/coverage vary.');
+          notes.push('Use ONLY formoterol as a reliever LABA—never fluticasone-salmeterol or fluticasone-vilanterol.');
+          notes.push('Adolescent trials show no evidence of growth suppression with as-needed ICS-formoterol.');
+          script = step === 1
+            ? '"Even when asthma only flares once or twice a month, those flares involve airway swelling. Plain albuterol relaxes the muscles fast, but doesn\u2019t calm the swelling. With this single inhaler, you still don\u2019t need to take anything every day\u2014just use it when you feel tight or wheezy to get fast relief plus anti-inflammatory protection."'
+            : '"Since you\u2019re reaching for your inhaler a few days a week, we have two good choices: stay on a single as-needed ICS-containing inhaler (lower total steroid, nothing to remember daily), or add a low-dose daily inhaler if day-to-day coughing is bugging you. Which fits your routine better?"';
+        } else {
+          atsBadge = 'Strong (MART) / Cond (ICS+SABA)';
+          atsBadgeClass = 'badge badge-sky';
+          naeppRec = step === 5
+            ? 'Daily medium-high dose ICS-LABA + LAMA + PRN SABA.'
+            : 'MART/SMART: Scheduled & as-needed ICS-formoterol (low-dose at Step 3, medium-dose at Step 4; max 12 puffs/day).';
+          naeppDetail = 'Note that NAEPP 2020 diverges from GINA/ATS at Step 5 regarding LAMA + SABA vs MART.';
+          ginaRec = step === 5
+            ? 'Track 1: Medium-dose ICS-formoterol MART + add-on LAMA (and phenotype for biologics). Avoid maintenance OCS.'
+            : 'Track 1: Low-dose (Step 3) or medium-dose (Step 4) ICS-formoterol MART.';
+          ginaDetail = 'Before stepping up, verify inhaler technique, adherence, comorbidities, and triggers.';
+          atsRec = 'MART with scheduled + as-needed ICS-formoterol over ICS-LABA + SABA (Strong, moderate certainty). If on non-formoterol ICS-LABA, add PRN ICS+SABA over SABA alone (Conditional, low certainty).';
+          atsDetail = 'MART reduces severe exacerbations (RR 0.68), ED visits/hospitalizations, OCS courses, and serious adverse events across 12 RCTs (n = 17,461). Adding ICS+SABA to ICS-LABA also reduced severe exacerbations (RR 0.78).';
+          notes.push('NEVER combine an ICS-formoterol reliever with a non-formoterol scheduled ICS-LABA (e.g., salmeterol/vilanterol)—no safety/efficacy data support this.');
+          notes.push('Insurance often denies >1 ICS-formoterol inhaler/month due to off-label reliever status in the U.S.; consider prior authorization notes.');
+          notes.push('Adding a separate ICS inhaler to scheduled ICS-LABA + SABA creates a 3-inhaler regimen, risking lower adherence and technique errors.');
+          script = '"Using one ICS-formoterol inhaler both every day and as your rescue inhaler simplifies your routine and significantly lowers your chance of a serious flare or steroid pills compared with a separate albuterol inhaler. Let\u2019s review your max daily puffs and watch for pharmacy quantity limits."';
+        }
+      }
+
+      return { naeppRec, naeppDetail, ginaRec, ginaDetail, atsRec, atsDetail, atsBadge, atsBadgeClass, atsDot, notes, script };
+    }
+
+    function renderCalculator() {
+      document.querySelectorAll('.pill-btn').forEach(btn => {
+        btn.classList.toggle('pill-active', state[btn.dataset.field] === btn.dataset.value);
+      });
+
+      updateAgeLabels();
+
+      const res = computeStep();
+      const recs = getRecommendations(res);
+
+      document.getElementById('result-step-title').textContent = res.label;
+      document.getElementById('result-age-chip').textContent = state.age === '12+' ? '\u226512 yrs' : state.age + ' yrs';
+      document.getElementById('result-banner').className = 'result-banner banner-s' + res.step;
+
+      document.getElementById('result-drivers').innerHTML = res.drivers
+        .map(d => '<span class="driver-pill">' + d + '</span>')
+        .join('');
+
+      document.getElementById('naepp-rec').textContent = recs.naeppRec;
+      document.getElementById('naepp-detail').textContent = recs.naeppDetail;
+      document.getElementById('gina-rec').textContent = recs.ginaRec;
+      document.getElementById('gina-detail').textContent = recs.ginaDetail;
+      document.getElementById('ats-rec').textContent = recs.atsRec;
+      document.getElementById('ats-detail').textContent = recs.atsDetail;
+
+      const atsBadgeEl = document.getElementById('ats-badge');
+      atsBadgeEl.textContent = recs.atsBadge;
+      atsBadgeEl.className = recs.atsBadgeClass;
+      document.getElementById('ats-dot').className = recs.atsDot;
+
+      document.getElementById('practical-notes').innerHTML = recs.notes.map(n => '<li>' + n + '</li>').join('');
+      document.getElementById('counseling-script').textContent = recs.script;
+    }
+
+    function renderMatrix(filter = 'all') {
+      const tbody = document.getElementById('matrix-body');
+      const rows = filter === 'all' ? MATRIX_ROWS : MATRIX_ROWS.filter(r => r.age === filter);
+      tbody.innerHTML = rows.map(r => {
+        const tagClass = r.age === '0–4' ? 'tag-amber' : r.age === '5–11' ? 'tag-purple' : 'tag-sky';
+        const atsClass = r.ats.startsWith('Out of scope') ? 'muted-italic' : '';
+        return (
+          '<tr>' +
+            '<td><span class="age-tag ' + tagClass + '">' + r.age + ' yrs</span></td>' +
+            '<td style="font-weight:700;color:#0f172a;white-space:pre-line;">' + r.step + '</td>' +
+            '<td>' + r.naepp + '</td>' +
+            '<td>' + r.gina + '</td>' +
+            '<td class="' + atsClass + '">' + r.ats + '</td>' +
+          '</tr>'
+        );
+      }).join('');
+    }
+
+    document.addEventListener('click', (e) => {
+      const pill = e.target.closest('.pill-btn');
+      if (pill) {
+        state[pill.dataset.field] = pill.dataset.value;
+        renderCalculator();
+        return;
+      }
+
+      const preset = e.target.closest('.preset-btn');
+      if (preset) {
+        Object.assign(state, PRESETS[preset.dataset.preset]);
+        renderCalculator();
+        showToast('Loaded case: ' + preset.textContent.trim());
+        return;
+      }
+
+      const mf = e.target.closest('.mfilter-btn');
+      if (mf) {
+        document.querySelectorAll('.mfilter-btn').forEach(b => b.classList.remove('active'));
+        mf.classList.add('active');
+        renderMatrix(mf.dataset.mfilter);
+      }
+    });
+
+    const tabCalc = document.getElementById('tab-calc');
+    const tabMatrix = document.getElementById('tab-matrix');
+    const viewCalc = document.getElementById('view-calc');
+    const viewMatrix = document.getElementById('view-matrix');
+
+    tabCalc.addEventListener('click', () => {
+      viewCalc.classList.remove('hidden');
+      viewMatrix.classList.add('hidden');
+      tabCalc.classList.add('active');
+      tabMatrix.classList.remove('active');
+    });
+
+    tabMatrix.addEventListener('click', () => {
+      viewMatrix.classList.remove('hidden');
+      viewCalc.classList.add('hidden');
+      tabMatrix.classList.add('active');
+      tabCalc.classList.remove('active');
+    });
+
+    document.getElementById('btn-reset').addEventListener('click', () => {
+      Object.assign(state, PRESETS.viral4);
+      renderCalculator();
+      showToast('Reset to 4 yo viral-only default');
+    });
+
+    document.getElementById('btn-copy-script').addEventListener('click', () => {
+      const text = document.getElementById('counseling-script').textContent.replace(/^"|"$/g, '');
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(
+          () => showToast('Talking points copied'),
+          () => fallbackCopy(text)
+        );
+      } else {
+        fallbackCopy(text);
+      }
+    });
+
+    function fallbackCopy(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('Talking points copied');
+      } catch (err) {
+        showToast('Select text to copy');
+      }
+      document.body.removeChild(ta);
+    }
+
+    renderCalculator();
+    renderMatrix('all');
+  </script>
+</body>
+</html>
