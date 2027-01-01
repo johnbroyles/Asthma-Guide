@@ -598,6 +598,130 @@
       line-height: 1.35;
     }
     .stepup-remind.hidden { display: none; }
+    .card-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-top: 10px;
+      padding-top: 9px;
+      border-top: 1px solid #f1f5f9;
+    }
+    .ref-link, .plan-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 7px;
+      text-decoration: none;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.12s ease;
+    }
+    .ref-link {
+      color: #334155;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+    }
+    .ref-link:hover { background: #e2e8f0; color: #0f172a; }
+    .plan-btn {
+      color: #0369a1;
+      background: #e0f2fe;
+      border: 1px solid #7dd3fc;
+    }
+    .plan-btn:hover { background: #bae6fd; }
+    .plan-btn.hidden { display: none; }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      z-index: 60;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.hidden { display: none; }
+    .modal-card {
+      background: #ffffff;
+      border-radius: 14px;
+      max-width: 620px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.35);
+      border: 1px solid #e2e8f0;
+    }
+    .modal-head {
+      padding: 14px 18px;
+      border-bottom: 1px solid #e2e8f0;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      background: #f8fafc;
+    }
+    .modal-title { font-size: 15px; font-weight: 800; color: #0f172a; margin: 0; }
+    .modal-sub { font-size: 11.5px; color: #64748b; margin: 2px 0 0; }
+    .modal-close {
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      color: #334155;
+      border-radius: 7px;
+      padding: 4px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .modal-body { padding: 16px 18px; display: flex; flex-direction: column; gap: 10px; }
+    .zone-box {
+      border-radius: 10px;
+      padding: 11px 13px;
+      border-left: 5px solid;
+      font-size: 12.5px;
+      line-height: 1.45;
+    }
+    .zone-green { background: #f0fdf4; border-color: #16a34a; color: #14532d; }
+    .zone-yellow { background: #fefce8; border-color: #ca8a04; color: #713f12; }
+    .zone-red { background: #fef2f2; border-color: #dc2626; color: #7f1d1d; }
+    .zone-head { font-size: 11.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 3px; }
+    .modal-note {
+      font-size: 11px;
+      color: #64748b;
+      padding: 8px 10px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+    }
+    .modal-foot {
+      padding: 12px 18px;
+      border-top: 1px solid #e2e8f0;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 8px;
+      background: #f8fafc;
+    }
+
+    @media print {
+      body > *:not(#plan-modal) { display: none !important; }
+      #plan-modal {
+        position: static !important;
+        background: none !important;
+        padding: 0 !important;
+        display: block !important;
+      }
+      .modal-card {
+        box-shadow: none !important;
+        border: none !important;
+        max-height: none !important;
+        max-width: 100% !important;
+      }
+      .modal-foot, .modal-close { display: none !important; }
+    }
   </style>
 </head>
 <body>
@@ -773,6 +897,10 @@
             <div class="guideline-body">
               <p id="naepp-rec" class="rec-main"></p>
               <p id="naepp-detail" class="rec-detail"></p>
+              <div class="card-actions">
+                <a class="ref-link" href="https://www.nhlbi.nih.gov/sites/default/files/publications/Asthma%20Clinicians%20Guide%20508_02-03-21.pdf" target="_blank" rel="noopener noreferrer">&#8599; NAEPP 2020 PDF</a>
+                <button type="button" class="plan-btn" data-plan="naepp">Sick Plan (Action Plan)</button>
+              </div>
             </div>
           </div>
 
@@ -787,6 +915,10 @@
             <div class="guideline-body">
               <p id="gina-rec" class="rec-main"></p>
               <p id="gina-detail" class="rec-detail"></p>
+              <div class="card-actions">
+                <a class="ref-link" href="https://ginasthma.org/2026-gina-strategy-report/" target="_blank" rel="noopener noreferrer">&#8599; GINA 2026 Report</a>
+                <button type="button" class="plan-btn" data-plan="gina">Sick Plan (Action Plan)</button>
+              </div>
             </div>
           </div>
 
@@ -801,6 +933,10 @@
             <div class="guideline-body">
               <p id="ats-rec" class="rec-main"></p>
               <p id="ats-detail" class="rec-detail"></p>
+              <div class="card-actions">
+                <a class="ref-link" href="https://academic.oup.com/ajrccm/article/213/1/24/9010894" target="_blank" rel="noopener noreferrer">&#8599; ATS 2026/2027 Guideline</a>
+                <button type="button" id="ats-plan-btn" class="plan-btn" data-plan="ats">Sick Plan (Action Plan)</button>
+              </div>
             </div>
           </div>
 
@@ -1268,6 +1404,7 @@
       document.getElementById('ats-rec').textContent = recs.atsRec;
       document.getElementById('ats-detail').textContent = recs.atsDetail;
 
+      document.getElementById('ats-plan-btn').classList.toggle('hidden', state.age !== '12-17' && state.age !== '18+');
       const atsBadgeEl = document.getElementById('ats-badge');
       atsBadgeEl.textContent = recs.atsBadge;
       atsBadgeEl.className = recs.atsBadgeClass;
@@ -1301,7 +1438,103 @@
         state[pill.dataset.field] = pill.dataset.value;
         document.getElementById('chk-viral-elig').addEventListener('change', (e) => {
       state.viralEligible = e.target.checked;
-      renderCalculator();
+      let lastPlanText = '';
+
+    function buildSickPlan(source) {
+      const res = computeStep();
+      const age = state.age;
+      const is0to4 = (age === '0-3' || age === '4');
+      const isTeenPlus = (age === '12-17' || age === '18+');
+      const ageLabels = { '0-3': '0–3 yrs', '4': '4 yrs', '5': '5 yrs', '6-11': '6–11 yrs', '12-17': '12–17 yrs', '18+': '\u226518 yrs' };
+      const sourceNames = {
+        naepp: 'NAEPP 2020 (U.S.)',
+        gina: 'GINA 2026 (Global)',
+        ats: 'ATS 2026/2027 (ICS Relievers)'
+      };
+
+      let green = '';
+      let yellow = '';
+      const red = 'Severe trouble breathing, hard/fast breathing, sucking in at ribs/neck, trouble speaking in full sentences, blue/gray lips or fingernails, or rescue inhaler not helping right away: Give [quick-relief rescue dose] immediately and seek emergency care / call 911.';
+
+      if (source === 'naepp') {
+        if (is0to4 && res.step === 1 && state.pattern === 'viral' && state.viralEligible) {
+          green = 'Breathing comfortably, playing normally, no cough/wheeze. Daily controller: None needed between colds (confirm with clinician).';
+          yellow = 'At the FIRST sign of a cold (runny nose, mild cough, early wheeze): Start prescribed [ICS inhaler/nebulizer, strength & dose] for 7–10 days only, then stop once well. Use [albuterol strength & dose] as needed for cough/wheeze. Call clinic if needing albuterol more often than every 4 hours or symptoms worsen.';
+        } else if (res.step >= 3 && (age === '4' || age === '5' || age === '6-11' || isTeenPlus)) {
+          const maxPuffs = isTeenPlus ? '12 total puffs/day' : '8 total puffs/day';
+          green = 'Daily controller (SMART): [ICS-formoterol inhaler & strength, e.g., budesonide-formoterol 80/4.5 or 160/4.5 mcg] \u2014 [scheduled puffs] daily. Rinse/spit after use.';
+          yellow = 'Cough, wheeze, chest tightness, or cold flaring symptoms: Take [1–2 extra puffs] of the same [ICS-formoterol] inhaler as needed. Do NOT exceed ' + maxPuffs + ' (scheduled + rescue combined). Call clinic if symptoms persist >24 hrs or nearing daily limit.';
+        } else if (res.step === 1) {
+          green = 'Breathing comfortably, no cough/wheeze. No daily controller scheduled.';
+          yellow = 'Cough, wheeze, or chest tightness: Give [albuterol strength & dose] every 4–6 hours as needed (up to 3 treatments 20 min apart for acute symptoms). Call clinic if using >2 days/week or symptoms worsen.';
+        } else {
+          green = 'Daily controller: [ICS inhaler, strength & dose] every day, even when feeling well. Rinse/spit after use.';
+          yellow = 'Cough, wheeze, chest tightness, or cold starting: CONTINUE daily [ICS] (do not double if adherent). Add [albuterol strength & dose] every 4–6 hours as needed. Call clinic if needing rescue > every 4 hours, waking at night, or not improving in 24–48 hrs.';
+        }
+      } else if (source === 'gina') {
+        if (age === '6-11' || isTeenPlus) {
+          if (res.step <= 2) {
+            green = 'Breathing comfortably, no symptoms. Option A (AIR-only): No daily inhaler needed; keep [low-dose budesonide-formoterol] ready as needed. Option B: Take daily [low-dose ICS] every day.';
+            yellow = 'Cough, wheeze, or tightness: Take [1–2 puffs of reliever — budesonide-formoterol OR ICS+SABA per prescribed plan] as needed for relief. Rinse/spit when able. Call clinic if needing more frequent relief or symptoms worsen over 24–48 hrs.';
+          } else {
+            const maxPuffs = isTeenPlus ? '12 total puffs/day' : '8 total puffs/day';
+            green = 'Daily controller (MART): [low- or medium-dose ICS-formoterol] \u2014 [scheduled puffs] daily. Rinse/spit after use.';
+            yellow = 'Any flare symptoms: Take [1–2 extra puffs] of the same [ICS-formoterol] inhaler as needed. Do NOT exceed ' + maxPuffs + ' combined. Call clinic if symptoms worsen or approaching daily max.';
+          }
+        } else {
+          green = res.step >= 2
+            ? 'Daily controller: [low-dose ICS inhaler, strength & dose] every day via spacer/mask.'
+            : 'Breathing comfortably, no daily controller unless prescribed.';
+          yellow = 'Cough, wheeze, or viral cold symptoms: Continue any daily [ICS] and give [SABA / albuterol dose via spacer/mask] as needed. Call clinic if needing rescue more often than every 4 hours or if symptoms persist/worsen.';
+        }
+      } else {
+        if (res.step <= 2) {
+          green = 'Breathing comfortably, no symptoms. Keep your prescribed ICS-containing reliever ([ICS-formoterol OR ICS-SABA / Airsupra if \u226518 yrs]) with you at all times.';
+          yellow = 'Cough, wheeze, or chest tightness: Take [prescribed reliever puffs & strength] as needed. Rinse/spit after use when able. Call clinic if needing rescue frequently or symptoms persist/worsen over 24–48 hrs.';
+        } else {
+          green = 'Daily controller (MART): [ICS-formoterol 80/4.5 or 160/4.5 mcg] \u2014 [scheduled puffs] daily. (If on a non-formoterol ICS-LABA, continue daily controller + prescribed [ICS+SABA] reliever.)';
+          yellow = 'Cough, wheeze, or tightness: Take [extra puffs per plan] as needed (max 12 total puffs/day for ICS-formoterol). NEVER mix ICS-formoterol reliever with a different daily ICS-LABA. Call clinic if nearing max or not improving.';
+        }
+      }
+
+      document.getElementById('plan-modal-title').textContent = 'Sick Plan \u2014 ' + sourceNames[source];
+      document.getElementById('plan-modal-sub').textContent = 'Age: ' + (ageLabels[age] || age) + ' \u00b7 ' + res.label + ' \u00b7 Draft template — verify exact drug/dose before sharing';
+      document.getElementById('plan-modal-body').innerHTML =
+        '<div class="zone-box zone-green"><div class="zone-head">Green Zone — Doing Well</div>' + green + '</div>' +
+        '<div class="zone-box zone-yellow"><div class="zone-head">Yellow Zone — Caution / Sick Plan</div>' + yellow + '</div>' +
+        '<div class="zone-box zone-red"><div class="zone-head">Red Zone — Medical Alert (Get Help Now)</div>' + red + '</div>' +
+        '<div class="modal-note"><strong>Clinic contact:</strong> [Phone #] &middot; <strong>After-hours:</strong> [Phone #] &middot; <strong>Next follow-up:</strong> [Date]<br>Clinician reminder: Replace bracketed [fields] with exact prescribed inhaler, strength, puff count, and spacer instructions.</div>';
+
+      lastPlanText = [
+        'ASTHMA ACTION PLAN (SICK PLAN) — ' + sourceNames[source] + ' (' + (ageLabels[age] || age) + ')',
+        'GREEN ZONE (Doing Well): ' + green,
+        'YELLOW ZONE (Caution / Sick Plan): ' + yellow,
+        'RED ZONE (Medical Alert): ' + red,
+        'Clinic: [Phone #] | After-hours: [Phone #] | Replace bracketed [fields] with exact prescribed plan.'
+      ].join('\n\n');
+
+      document.getElementById('plan-modal').classList.remove('hidden');
+    }
+
+    document.querySelectorAll('.plan-btn[data-plan]').forEach(btn => {
+      btn.addEventListener('click', () => buildSickPlan(btn.dataset.plan));
+    });
+    document.getElementById('plan-close-btn').addEventListener('click', () => {
+      document.getElementById('plan-modal').classList.add('hidden');
+    });
+    document.getElementById('plan-modal').addEventListener('click', (e) => {
+      if (e.target.id === 'plan-modal') document.getElementById('plan-modal').classList.add('hidden');
+    });
+    document.getElementById('plan-print-btn').addEventListener('click', () => window.print());
+    document.getElementById('plan-copy-btn').addEventListener('click', () => {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(lastPlanText).then(() => showToast('Sick plan copied'));
+      } else {
+        showToast('Use Print or select text to copy');
+      }
+    });
+
+    renderCalculator();
     });
     renderCalculator();
         return;
@@ -1380,5 +1613,22 @@
     renderCalculator();
     renderMatrix('all');
   </script>
+
+  <div id="plan-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="plan-modal-title">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div>
+          <h3 id="plan-modal-title" class="modal-title">Simple Asthma Action Plan (Sick Plan)</h3>
+          <p id="plan-modal-sub" class="modal-sub">Draft template &mdash; confirm exact inhaler, dose &amp; contact info before handing to family</p>
+        </div>
+        <button type="button" id="plan-close-btn" class="modal-close">Close</button>
+      </div>
+      <div id="plan-modal-body" class="modal-body"></div>
+      <div class="modal-foot">
+        <button type="button" id="plan-copy-btn" class="ref-link">Copy Plan Text</button>
+        <button type="button" id="plan-print-btn" class="plan-btn">Print Plan</button>
+      </div>
+    </div>
+  </div>
 </body>
 </html>
