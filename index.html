@@ -1436,9 +1436,89 @@
       const pill = e.target.closest('.pill-btn');
       if (pill) {
         state[pill.dataset.field] = pill.dataset.value;
-        document.getElementById('chk-viral-elig').addEventListener('change', (e) => {
+        renderCalculator();
+        return;
+      }
+
+      const preset = e.target.closest('.preset-btn');
+      if (preset) {
+        Object.assign(state, PRESETS[preset.dataset.preset]);
+        renderCalculator();
+        showToast('Loaded case: ' + preset.textContent.trim());
+        return;
+      }
+
+      const mf = e.target.closest('.mfilter-btn');
+      if (mf) {
+        document.querySelectorAll('.mfilter-btn').forEach(b => b.classList.remove('active'));
+        mf.classList.add('active');
+        renderMatrix(mf.dataset.mfilter);
+      }
+    });
+
+    const tabCalc = document.getElementById('tab-calc');
+    const tabMatrix = document.getElementById('tab-matrix');
+    const viewCalc = document.getElementById('view-calc');
+    const viewMatrix = document.getElementById('view-matrix');
+
+    tabCalc.addEventListener('click', () => {
+      viewCalc.classList.remove('hidden');
+      viewMatrix.classList.add('hidden');
+      tabCalc.classList.add('active');
+      tabMatrix.classList.remove('active');
+    });
+
+    tabMatrix.addEventListener('click', () => {
+      viewMatrix.classList.remove('hidden');
+      viewCalc.classList.add('hidden');
+      tabMatrix.classList.add('active');
+      tabCalc.classList.remove('active');
+    });
+
+    document.getElementById('btn-reset').addEventListener('click', () => {
+      Object.assign(state, PRESETS.viral4);
+      state.viralEligible = true;
+      renderCalculator();
+      showToast('Reset to 4 yo viral-only default');
+    });
+
+    document.getElementById('btn-copy-script').addEventListener('click', () => {
+      const text = document.getElementById('counseling-script').textContent.replace(/^"|"$/g, '');
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(
+          () => showToast('Talking points copied'),
+          () => fallbackCopy(text)
+        );
+      } else {
+        fallbackCopy(text);
+      }
+    });
+
+    function fallbackCopy(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('Talking points copied');
+      } catch (err) {
+        showToast('Select text to copy');
+      }
+      document.body.removeChild(ta);
+    }
+
+    renderCalculator();
+    renderMatrix('all');
+
+    document.getElementById('chk-viral-elig').addEventListener('change', (e) => {
       state.viralEligible = e.target.checked;
-      let lastPlanText = '';
+      renderCalculator();
+    });
+
+    let lastPlanText = '';
 
     function buildSickPlan(source) {
       const res = computeStep();
@@ -1533,85 +1613,6 @@
         showToast('Use Print or select text to copy');
       }
     });
-
-    renderCalculator();
-    });
-    renderCalculator();
-        return;
-      }
-
-      const preset = e.target.closest('.preset-btn');
-      if (preset) {
-        Object.assign(state, PRESETS[preset.dataset.preset]);
-        renderCalculator();
-        showToast('Loaded case: ' + preset.textContent.trim());
-        return;
-      }
-
-      const mf = e.target.closest('.mfilter-btn');
-      if (mf) {
-        document.querySelectorAll('.mfilter-btn').forEach(b => b.classList.remove('active'));
-        mf.classList.add('active');
-        renderMatrix(mf.dataset.mfilter);
-      }
-    });
-
-    const tabCalc = document.getElementById('tab-calc');
-    const tabMatrix = document.getElementById('tab-matrix');
-    const viewCalc = document.getElementById('view-calc');
-    const viewMatrix = document.getElementById('view-matrix');
-
-    tabCalc.addEventListener('click', () => {
-      viewCalc.classList.remove('hidden');
-      viewMatrix.classList.add('hidden');
-      tabCalc.classList.add('active');
-      tabMatrix.classList.remove('active');
-    });
-
-    tabMatrix.addEventListener('click', () => {
-      viewMatrix.classList.remove('hidden');
-      viewCalc.classList.add('hidden');
-      tabMatrix.classList.add('active');
-      tabCalc.classList.remove('active');
-    });
-
-    document.getElementById('btn-reset').addEventListener('click', () => {
-      Object.assign(state, PRESETS.viral4);
-      state.viralEligible = true;
-      renderCalculator();
-      showToast('Reset to 4 yo viral-only default');
-    });
-
-    document.getElementById('btn-copy-script').addEventListener('click', () => {
-      const text = document.getElementById('counseling-script').textContent.replace(/^"|"$/g, '');
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(text).then(
-          () => showToast('Talking points copied'),
-          () => fallbackCopy(text)
-        );
-      } else {
-        fallbackCopy(text);
-      }
-    });
-
-    function fallbackCopy(text) {
-      const ta = document.createElement('textarea');
-      ta.value = text;
-      ta.style.position = 'fixed';
-      ta.style.opacity = '0';
-      document.body.appendChild(ta);
-      ta.select();
-      try {
-        document.execCommand('copy');
-        showToast('Talking points copied');
-      } catch (err) {
-        showToast('Select text to copy');
-      }
-      document.body.removeChild(ta);
-    }
-
-    renderCalculator();
-    renderMatrix('all');
   </script>
 
   <div id="plan-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="plan-modal-title">
