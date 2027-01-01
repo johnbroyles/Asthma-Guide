@@ -664,12 +664,12 @@
             <label class="field-label">Symptom Pattern</label>
             <div class="grid-2 grid-pattern">
               <button type="button" data-field="pattern" data-value="viral" class="pill-btn text-left">
-                <strong>Viral-only flares</strong>
-                <div class="sub">Clear between colds</div>
+                <strong>Only with colds</strong>
+                <div class="sub">Symptom-free between viral illnesses</div>
               </button>
               <button type="button" data-field="pattern" data-value="ongoing" class="pill-btn text-left">
-                <strong>Between-cold symptoms</strong>
-                <div class="sub">Allergens, exercise, etc.</div>
+                <strong>Colds AND between colds</strong>
+                <div class="sub">Also triggered by allergens, exercise, or baseline symptoms</div>
               </button>
             </div>
             <label id="viral-elig-wrap" class="elig-box hidden">
@@ -677,6 +677,8 @@
               <span><strong>Meets NAEPP recurrent-wheeze criteria:</strong> &ge;3 lifetime episodes (or &ge;2 in past year) <strong>AND</strong> completely asymptomatic between colds.</span>
             </label>
           </div>
+
+          <p id="baseline-context-hint" class="field-note" style="margin:2px 0 4px;padding:7px 10px;border-radius:8px;background:#f8fafc;border:1px solid #e2e8f0;color:#334155;"></p>
 
           <div class="field-group">
             <label class="field-label">Daytime Symptoms / SABA Use</label>
@@ -1238,6 +1240,10 @@
       const showViralElig = (state.age === '0-3' || state.age === '4') && state.pattern === 'viral';
       document.getElementById('viral-elig-wrap').classList.toggle('hidden', !showViralElig);
       document.getElementById('chk-viral-elig').checked = !!state.viralEligible;
+      const ctxHint = document.getElementById('baseline-context-hint');
+      ctxHint.innerHTML = state.pattern === 'viral'
+        ? '<strong>Count baseline weeks WITHOUT a cold</strong> for daytime, nighttime, and activity below (most viral-only patients will pick the first option on each row). Flares below count all oral steroid bursts.'
+        : '<strong>Count typical symptoms over the past 2–4 weeks</strong> for daytime, nighttime, and activity below. Flares below count all oral steroid bursts.';
 
       const res = computeStep();
       const recs = getRecommendations(res);
