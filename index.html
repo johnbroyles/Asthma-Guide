@@ -1006,6 +1006,23 @@
 
   <div id="toast" class="toast hidden"></div>
 
+  <div id="plan-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="plan-modal-title">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div>
+          <h3 id="plan-modal-title" class="modal-title">Simple Asthma Action Plan (Sick Plan)</h3>
+          <p id="plan-modal-sub" class="modal-sub">Draft template &mdash; confirm exact inhaler, dose &amp; contact info before handing to family</p>
+        </div>
+        <button type="button" id="plan-close-btn" class="modal-close">Close</button>
+      </div>
+      <div id="plan-modal-body" class="modal-body"></div>
+      <div class="modal-foot">
+        <button type="button" id="plan-copy-btn" class="ref-link">Copy Plan Text</button>
+        <button type="button" id="plan-print-btn" class="plan-btn">Print Plan</button>
+      </div>
+    </div>
+  </div>
+
   <script>
     const state = {
       age: '4',
@@ -1605,7 +1622,16 @@
     document.getElementById('plan-modal').addEventListener('click', (e) => {
       if (e.target.id === 'plan-modal') document.getElementById('plan-modal').classList.add('hidden');
     });
-    document.getElementById('plan-print-btn').addEventListener('click', () => window.print());
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') document.getElementById('plan-modal').classList.add('hidden');
+    });
+    document.getElementById('plan-print-btn').addEventListener('click', () => {
+      try {
+        window.print();
+      } catch (err) {
+        showToast('Download or open on GitHub Pages to print');
+      }
+    });
     document.getElementById('plan-copy-btn').addEventListener('click', () => {
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(lastPlanText).then(() => showToast('Sick plan copied'));
@@ -1615,21 +1641,5 @@
     });
   </script>
 
-  <div id="plan-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="plan-modal-title">
-    <div class="modal-card">
-      <div class="modal-head">
-        <div>
-          <h3 id="plan-modal-title" class="modal-title">Simple Asthma Action Plan (Sick Plan)</h3>
-          <p id="plan-modal-sub" class="modal-sub">Draft template &mdash; confirm exact inhaler, dose &amp; contact info before handing to family</p>
-        </div>
-        <button type="button" id="plan-close-btn" class="modal-close">Close</button>
-      </div>
-      <div id="plan-modal-body" class="modal-body"></div>
-      <div class="modal-foot">
-        <button type="button" id="plan-copy-btn" class="ref-link">Copy Plan Text</button>
-        <button type="button" id="plan-print-btn" class="plan-btn">Print Plan</button>
-      </div>
-    </div>
-  </div>
 </body>
 </html>
