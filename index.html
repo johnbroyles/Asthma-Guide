@@ -546,6 +546,58 @@
       border-radius: 8px;
       box-shadow: 0 4px 14px rgba(15, 23, 42, 0.25);
     }
+    .elig-box {
+      margin-top: 8px;
+      padding: 10px 12px;
+      border-radius: 9px;
+      border: 1px solid #bae6fd;
+      background: #f0f9ff;
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      font-size: 12px;
+      color: #0c4a6e;
+      cursor: pointer;
+    }
+    .elig-box input { margin-top: 2px; flex-shrink: 0; accent-color: #0284c7; }
+    .elig-box.hidden { display: none; }
+    .assess-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    @media (min-width: 560px) {
+      .assess-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+    .assess-card {
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 8px;
+      padding: 7px 10px;
+    }
+    .assess-lbl {
+      font-size: 9.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      opacity: 0.85;
+    }
+    .assess-val {
+      font-size: 12.5px;
+      font-weight: 700;
+      margin-top: 1px;
+      line-height: 1.25;
+    }
+    .stepup-remind {
+      margin-top: 9px;
+      padding: 7px 10px;
+      border-radius: 7px;
+      background: rgba(15, 23, 42, 0.26);
+      font-size: 11.5px;
+      line-height: 1.35;
+    }
+    .stepup-remind.hidden { display: none; }
   </style>
 </head>
 <body>
@@ -598,9 +650,12 @@
           <div class="field-group">
             <label class="field-label">Age Group</label>
             <div class="grid-3">
-              <button type="button" data-field="age" data-value="0-4" class="pill-btn">0–4 yrs</button>
-              <button type="button" data-field="age" data-value="5-11" class="pill-btn">5–11 yrs</button>
-              <button type="button" data-field="age" data-value="12+" class="pill-btn">&ge;12 yrs</button>
+              <button type="button" data-field="age" data-value="0-3" class="pill-btn">0–3 yrs</button>
+              <button type="button" data-field="age" data-value="4" class="pill-btn">4 yrs</button>
+              <button type="button" data-field="age" data-value="5" class="pill-btn">5 yrs</button>
+              <button type="button" data-field="age" data-value="6-11" class="pill-btn">6–11 yrs</button>
+              <button type="button" data-field="age" data-value="12-17" class="pill-btn">12–17 yrs</button>
+              <button type="button" data-field="age" data-value="18+" class="pill-btn">&ge;18 yrs</button>
             </div>
             <p id="age-boundary-note" class="field-note"></p>
           </div>
@@ -617,6 +672,10 @@
                 <div class="sub">Allergens, exercise, etc.</div>
               </button>
             </div>
+            <label id="viral-elig-wrap" class="elig-box hidden">
+              <input type="checkbox" id="chk-viral-elig" />
+              <span><strong>Meets NAEPP recurrent-wheeze criteria:</strong> &ge;3 lifetime episodes (or &ge;2 in past year) <strong>AND</strong> completely asymptomatic between colds.</span>
+            </label>
           </div>
 
           <div class="field-group">
@@ -680,6 +739,23 @@
                 <div id="result-step-title" class="banner-title">Step 1 &mdash; Intermittent</div>
               </div>
               <span id="result-age-chip" class="age-chip">0–4 yrs</span>
+            </div>
+            <div class="assess-grid">
+              <div class="assess-card">
+                <div class="assess-lbl">Baseline Severity</div>
+                <div id="assess-severity" class="assess-val">—</div>
+              </div>
+              <div class="assess-card">
+                <div class="assess-lbl">Current Control</div>
+                <div id="assess-control" class="assess-val">—</div>
+              </div>
+              <div class="assess-card">
+                <div class="assess-lbl">Exacerbation Risk</div>
+                <div id="assess-risk" class="assess-val">—</div>
+              </div>
+            </div>
+            <div id="stepup-remind" class="stepup-remind hidden">
+              <strong>Before stepping up:</strong> Verify adherence, inhaler/spacer technique, environmental triggers, comorbidities, and lung function (spirometry if able).
             </div>
             <div id="result-drivers" class="drivers"></div>
           </div>
@@ -794,21 +870,22 @@
 
   <script>
     const state = {
-      age: '0-4',
+      age: '4',
       pattern: 'viral',
       daytime: '1',
       night: '1',
       activity: '1',
       flares: '1',
-      current: 'none'
+      current: 'none',
+      viralEligible: false
     };
 
     const PRESETS = {
-      viral4: { age: '0-4', pattern: 'viral', daytime: '1', night: '1', activity: '1', flares: '2', current: 'none' },
-      viral8: { age: '5-11', pattern: 'viral', daytime: '1', night: '1', activity: '1', flares: '1', current: 'none' },
-      maya15: { age: '12+', pattern: 'viral', daytime: '1', night: '1', activity: '1', flares: '1', current: 'none' },
-      step2teen: { age: '12+', pattern: 'ongoing', daytime: '2', night: '2', activity: '2', flares: '2', current: 'none' },
-      step3teen: { age: '12+', pattern: 'ongoing', daytime: '3', night: '3', activity: '3', flares: '2', current: 'ics' }
+      viral4: { age: '4', pattern: 'viral', daytime: '1', night: '1', activity: '1', flares: '2', current: 'none', viralEligible: true },
+      viral8: { age: '6-11', pattern: 'viral', daytime: '1', night: '1', activity: '1', flares: '1', current: 'none' },
+      maya15: { age: '12-17', pattern: 'viral', daytime: '1', night: '1', activity: '1', flares: '1', current: 'none' },
+      step2teen: { age: '12-17', pattern: 'ongoing', daytime: '2', night: '2', activity: '2', flares: '2', current: 'none' },
+      step3teen: { age: '12-17', pattern: 'ongoing', daytime: '3', night: '3', activity: '3', flares: '2', current: 'ics' }
     };
 
     const MATRIX_ROWS = [
@@ -894,30 +971,49 @@
       const f2 = document.getElementById('flare-opt-2');
       const note = document.getElementById('age-boundary-note');
 
-      if (state.age === '0-4') {
-        hint.textContent = '(0–4 yr cutoffs)';
+      const isNaepp04 = (state.age === '0-3' || state.age === '4');
+      if (isNaepp04) {
+        hint.textContent = '(NAEPP 0–4 yr cutoffs)';
         n1.textContent = '0';
         n2.textContent = '1–2\u00d7/mo';
         n3.textContent = '3–4\u00d7/mo';
         n4.textContent = '>1\u00d7/wk';
         f2.textContent = '\u22652 flares in 6 mo (or \u22653 viral wheeze episodes/lifetime)';
-        note.textContent = 'At age 4 specifically, NAEPP 2020 allows SMART (ICS-formoterol) if stepping up to Step 3–4.';
-      } else if (state.age === '5-11') {
-        hint.textContent = '(5–11 yr cutoffs)';
+        note.textContent = state.age === '4'
+          ? 'NAEPP 0–4 yrs · GINA \u22645 yrs · ATS N/A. At age 4, NAEPP allows SMART at Step 3–4.'
+          : 'NAEPP 0–4 yrs · GINA \u22645 yrs · ATS N/A.';
+      } else if (state.age === '5') {
+        hint.textContent = '(NAEPP 5–11 yr cutoffs)';
         n1.textContent = '\u22642\u00d7/mo';
         n2.textContent = '3–4\u00d7/mo';
         n3.textContent = '>1\u00d7/wk';
         n4.textContent = 'Often / nightly';
         f2.textContent = '\u22652 oral steroid flares/year';
-        note.textContent = 'GINA 2026 expanded anti-inflammatory reliever (AIR) recommendations down to age \u22656 yrs.';
-      } else {
+        note.textContent = 'Boundary age: NAEPP 5–11 yrs · GINA \u22645 yrs (AIR/MART starts at age 6) · ATS N/A.';
+      } else if (state.age === '6-11') {
+        hint.textContent = '(NAEPP 5–11 yr cutoffs)';
+        n1.textContent = '\u22642\u00d7/mo';
+        n2.textContent = '3–4\u00d7/mo';
+        n3.textContent = '>1\u00d7/wk';
+        n4.textContent = 'Often / nightly';
+        f2.textContent = '\u22652 oral steroid flares/year';
+        note.textContent = 'NAEPP 5–11 yrs · GINA 6–11 yrs (AIR/MART applies) · ATS N/A.';
+      } else if (state.age === '12-17') {
         hint.textContent = '(\u226512 yr cutoffs)';
         n1.textContent = '\u22642\u00d7/mo';
         n2.textContent = '3–4\u00d7/mo';
         n3.textContent = '>1\u00d7/wk';
         n4.textContent = 'Often / nightly';
         f2.textContent = '\u22652 oral steroid flares/year';
-        note.textContent = 'Fully covered by the 2026/2027 ATS ICS-reliever guideline.';
+        note.textContent = 'NAEPP \u226512 yrs · GINA \u226512 yrs · ATS \u226512 yrs. Airsupra FDA label is \u226518 yrs.';
+      } else {
+        hint.textContent = '(\u226518 yr cutoffs)';
+        n1.textContent = '\u22642\u00d7/mo';
+        n2.textContent = '3–4\u00d7/mo';
+        n3.textContent = '>1\u00d7/wk';
+        n4.textContent = 'Often / nightly';
+        f2.textContent = '\u22652 oral steroid flares/year';
+        note.textContent = 'NAEPP \u226512 yrs · GINA \u226512 yrs · ATS \u226512 yrs · Airsupra FDA-approved (\u226518 yrs).';
       }
     }
 
@@ -931,7 +1027,7 @@
       let rawStep = Math.max(d, n, a);
 
       if (f === 2) {
-        if (state.age === '0-4' && state.pattern === 'viral' && rawStep === 1) {
+        if ((state.age === '0-3' || state.age === '4') && state.pattern === 'viral' && state.viralEligible && rawStep === 1) {
           drivers.push('Recurrent viral wheeze (clear between)');
         } else {
           if (rawStep < 2) rawStep = 2;
@@ -945,7 +1041,7 @@
 
       if (d >= 2) drivers.push(d === 2 ? 'Daytime >2 d/wk' : d === 3 ? 'Daily symptoms' : 'Throughout day');
       if (n >= 2) {
-        if (state.age === '0-4') {
+        if (state.age === '0-3' || state.age === '4') {
           drivers.push(n === 2 ? 'Night 1–2\u00d7/mo' : n === 3 ? 'Night 3–4\u00d7/mo' : 'Night >1\u00d7/wk');
         } else {
           drivers.push(n === 2 ? 'Night 3–4\u00d7/mo' : n === 3 ? 'Night >1\u00d7/wk' : 'Frequent nights');
@@ -974,7 +1070,30 @@
         5: 'Step 5 \u2014 Severe Persistent'
       };
 
-      return { step: rawStep, label: labels[rawStep], drivers };
+      const onController = (state.current === 'ics' || state.current === 'ics-laba');
+      const impMax = Math.max(d, n, a);
+      const sevMap = { 1: 'Intermittent', 2: 'Mild Persistent', 3: 'Moderate Persistent', 4: 'Severe Persistent' };
+      const severity = onController
+        ? 'N/A (on controller)'
+        : (f >= 3 ? 'Severe Persistent' : (f === 2 && impMax === 1 && !((state.age === '0-3' || state.age === '4') && state.pattern === 'viral' && state.viralEligible) ? 'Mild Persistent' : (sevMap[impMax] || 'Intermittent')));
+
+      let control = 'Assess at follow-up';
+      if (onController) {
+        if (impMax <= 1 && f <= 1) control = 'Well Controlled';
+        else if (impMax >= 3 || f >= 3) control = 'Very Poorly Controlled';
+        else control = 'Not Well Controlled';
+      }
+
+      const risk = f >= 3 ? 'High (frequent/severe)' : (f === 2 ? 'Elevated (\u22652 flares)' : 'Low (0–1 flares)');
+      const showStepUpCheck = onController && (impMax >= 2 || f >= 2);
+      const stepLabels = {
+        1: 'Suggested: Step 1 Consideration',
+        2: 'Suggested: Step 2 Consideration',
+        3: 'Suggested: Step 3 Consideration',
+        4: 'Suggested: Step 4 Consideration',
+        5: 'Suggested: Step 5 Consideration'
+      };
+      return { step: rawStep, label: stepLabels[rawStep] || stepLabels[1], drivers, severity, control, risk, showStepUpCheck };
     }
 
     function getRecommendations(res) {
@@ -988,8 +1107,10 @@
       let notes = [];
       let script = '';
 
-      if (age === '0-4') {
-        if (step === 1 && isViral) {
+      const is0to4 = (age === '0-3' || age === '4');
+      const is5to11 = (age === '5' || age === '6-11');
+      if (is0to4) {
+        if (step === 1 && isViral && state.viralEligible) {
           naeppRec = 'Short (7–10 day) daily ICS course started at the onset of a viral respiratory infection + as-needed SABA.';
           naeppDetail = 'For children 0–4 yrs with recurrent viral-triggered wheezing (\u22653 lifetime episodes or \u22652 in the past year) who have NO symptoms between colds and are not on a daily controller. Stop ICS once the 7–10 day course is finished.';
           ginaRec = 'Confirm wheeze and treatment response; PRN SABA for mild flares. Consider intermittent high-dose ICS at viral onset only with clear written instructions and close follow-up.';
@@ -997,10 +1118,10 @@
           notes.push('Requires caregivers to recognize early URI signs (runny nose, mild cough) and follow a written Asthma Action Plan.');
           notes.push('Track linear growth regularly if repeated short courses of high-dose ICS are needed.');
           notes.push('Step up to daily low-dose ICS if symptoms develop between colds or flares remain frequent.');
-          script = '"Because your child only wheezes during viral colds and feels great between illnesses, we don\u2019t need a daily inhaler year-round. At the very first sign of a cold, start the 7-to-10-day course of the controller inhaler/nebulizer twice a day, and use albuterol as needed for coughing or wheezing. Stop the controller after 10 days once they\u2019re better."';
+          script = '"If your clinician confirms this pattern fits recurrent viral-triggered wheezing, your written action plan may call for a short 7-to-10-day course of the prescribed inhaled steroid starting at the first sign of a cold, plus albuterol as needed for coughing or wheezing. Follow the exact medication, dose, and schedule written on your Asthma Action Plan."';
         } else if (step === 1) {
           naeppRec = 'As-needed SABA (albuterol) via spacer/mask or nebulizer.';
-          naeppDetail = 'If recurrent viral-triggered wheezing develops (\u22653 lifetime or \u22652/yr), switch to the 7–10 day URI-triggered ICS course + PRN SABA.';
+          naeppDetail = (isViral && !state.viralEligible) ? 'Recurrent-wheeze checkbox not met yet: the 7–10 day URI-triggered ICS course applies ONLY to children with \u22653 lifetime (or \u22652/yr) episodes who are completely well between colds.' : 'If recurrent viral-triggered wheezing develops (\u22653 lifetime or \u22652/yr), switch to the 7–10 day URI-triggered ICS course + PRN SABA.';
           ginaRec = 'PRN SABA; confirm diagnosis and review triggers, inhaler technique, and written action plan.';
           ginaDetail = 'Reassess in 3 months; if symptoms increase or oral steroids are required, step up to daily low-dose ICS.';
           notes.push('Use a pMDI with valved holding chamber (spacer) and facemask when appropriate.');
@@ -1015,7 +1136,7 @@
           notes.push('Intermittent URI-triggered ICS is NOT recommended for children who have symptoms between colds.');
           script = '"Because symptoms are showing up more than twice a week or waking them up at night, a low-dose daily inhaler helps calm the underlying airway swelling so they stay comfortable between colds. Keep albuterol for quick relief as needed."';
         } else {
-          naeppRec = 'Ages 0–3: Daily medium-dose ICS + PRN SABA (or low-dose ICS + LABA/LTRA). Age 4 ONLY: SMART with ICS-formoterol.';
+          naeppRec = age === '4' ? 'Age 4: SMART with ICS-formoterol (max 8 total puffs/day per NAEPP 2020).' : 'Ages 0–3: Daily medium-dose ICS + PRN SABA (or low-dose ICS + LABA/LTRA).';
           naeppDetail = 'Consult an asthma specialist when Step 3 or higher is needed in children under 5.';
           ginaRec = 'Double low-dose ICS + PRN SABA (Step 3), or refer to specialist (Step 4).';
           ginaDetail = 'Assess technique, adherence, comorbidities, and confirm the diagnosis before escalating.';
@@ -1025,11 +1146,11 @@
         }
         atsRec = 'Not applicable \u2014 ATS 2026/2027 guideline covers patients \u226512 years only.';
         atsDetail = 'Despite a printing typo on page 2 (\u201c\u22652 yrs\u201d for Recs 2 & 6), Table 1, Table 6, and the evidence review confirm no children under 12 are included. The guideline lists children/adolescents as a priority research gap (Table 5).';
-      } else if (age === '5-11') {
+      } else if (is5to11) {
         if (step === 1) {
           naeppRec = 'As-needed SABA alone.';
           naeppDetail = 'Key U.S. gap: NAEPP 2020 did NOT extend the 0–4 URI-triggered 7–10 day ICS protocol to ages 5–11, and did not evaluate as-needed ICS-formoterol for Step 1.';
-          ginaRec = 'Ages 6–11: AIR with low-dose budesonide-formoterol PRN (new 2026 option) OR low-dose ICS taken whenever SABA is used.';
+          ginaRec = age === '5' ? 'Age 5 (GINA \u22645 yrs): PRN SABA + confirm wheeze; consider daily low-dose ICS if persistent/frequent flares. (AIR/MART starts at age 6.)' : 'Ages 6–11: AIR with low-dose budesonide-formoterol PRN (new 2026 option) OR low-dose ICS taken whenever SABA is used.';
           ginaDetail = 'GINA 2026 expanded its move away from SABA-only therapy down to children \u22656 years old to reduce exacerbations.';
           notes.push('Big guideline divergence for 5–11 yrs: NAEPP 2020 allows SABA-only at Step 1, while GINA 2026 recommends ICS-containing reliever therapy for \u22656 yrs.');
           notes.push('Fixed-dose ICS-SABA and ICS-formoterol as-needed-only are NOT FDA-approved for this age group in the U.S.');
@@ -1038,7 +1159,7 @@
         } else if (step === 2) {
           naeppRec = 'Daily low-dose ICS + as-needed SABA.';
           naeppDetail = 'Check inhaler technique, spacer use, and seasonal/allergic triggers. Reassess in 4–6 weeks.';
-          ginaRec = 'Daily low-dose ICS + PRN SABA, OR low-dose budesonide-formoterol AIR-only (new 2026 option for Steps 1–2).';
+          ginaRec = age === '5' ? 'Age 5 (GINA \u22645 yrs): Daily low-dose ICS + PRN SABA preferred. (AIR-only starts at age 6.)' : 'Daily low-dose ICS + PRN SABA, OR low-dose budesonide-formoterol AIR-only (new 2026 option for Steps 1–2).';
           ginaDetail = 'GINA 2026 positions low-dose ICS-formoterol AIR-only as an alternative to daily ICS in ages 6–11 with mild asthma.';
           notes.push('Monitor height/growth regularly when prescribing daily ICS in school-age children.');
           notes.push('Rinse and spit after ICS use to prevent thrush or hoarseness.');
@@ -1048,11 +1169,11 @@
             ? 'Daily high-dose ICS-LABA (or med-high + add-on) + PRN SABA; specialist referral.'
             : 'SMART: Daily & as-needed ICS-formoterol (low-dose at Step 3, medium-dose at Step 4; max 8 total puffs/day).';
           naeppDetail = 'NAEPP 2020 prefers single-inhaler ICS-formoterol MART over higher-dose fixed ICS-LABA + PRN SABA.';
-          ginaRec = 'Ages 6–11: Low-dose ICS-formoterol MART (Step 3–4); specialist referral/add-on therapy for uncontrolled Step 4–5.';
+          ginaRec = age === '5' ? 'Age 5 (GINA \u22645 yrs): Double low-dose ICS + PRN SABA (Step 3) or specialist referral (Step 4). (MART starts at age 6.)' : 'Ages 6–11: Low-dose ICS-formoterol MART (Step 3–4); specialist referral/add-on therapy for uncontrolled Step 4–5.';
           ginaDetail = 'Prioritize oral corticosteroid stewardship and confirm technique/adherence before stepping up.';
           notes.push('Use ONLY formoterol-containing ICS-LABA for MART (never salmeterol or vilanterol as a reliever).');
           notes.push('Insurance may cap canisters at 1/month; prescribe 2 canisters/month when using SMART.');
-          notes.push('Max 8 total puffs/day of ICS-formoterol in ages 4–11 (per NAEPP 2020).');
+          notes.push('SMART formulation (NAEPP 2020): typically budesonide-formoterol 80/4.5 mcg (low-dose, Step 3) or 160/4.5 mcg (medium-dose, Step 4); max 8 total puffs/day for ages 4–11. Note: U.S. FDA labeling does not list ICS-formoterol as a reliever.');
           script = '"Instead of juggling two separate inhalers, this single inhaler works both every day to keep inflammation down and as needed for sudden tightness. Just make sure we stay under 8 total puffs in a day and check in right away if symptoms spike."';
         }
         atsRec = 'Not applicable \u2014 ATS 2026/2027 guideline covers patients \u226512 years only.';
@@ -1078,7 +1199,7 @@
             atsDetail = 'Shared decision-making: daily ICS slightly improves symptom-free days (below MCID), while as-needed ICS lowers cumulative steroid exposure and avoids daily inhaler burden.';
           }
           notes.push('U.S. regulatory note: ICS-formoterol (e.g., Symbicort) is NOT FDA-approved as a reliever—label still reads "not indicated for relief of acute bronchospasm." Warn patients before pharmacy pickup.');
-          notes.push('Budesonide-albuterol (Airsupra) is FDA-approved (2023) for as-needed use; adolescent-specific trial NCT06307665 is underway, and cost/coverage vary.');
+          notes.push(age === '18+' ? 'Budesonide-albuterol (Airsupra 90/80 mcg) IS FDA-approved (2023) for as-needed use in adults \u226518 years; cost/coverage vary.' : 'AIRSUPRA AGE RESTRICTION: Budesonide-albuterol (Airsupra) is FDA-approved ONLY for adults \u226518 years (off-label for ages 12–17; adolescent trial NCT06307665 underway).');
           notes.push('Use ONLY formoterol as a reliever LABA—never fluticasone-salmeterol or fluticasone-vilanterol.');
           notes.push('Adolescent trials show no evidence of growth suppression with as-needed ICS-formoterol.');
           script = step === 1
@@ -1097,6 +1218,7 @@
           ginaDetail = 'Before stepping up, verify inhaler technique, adherence, comorbidities, and triggers.';
           atsRec = 'MART with scheduled + as-needed ICS-formoterol over ICS-LABA + SABA (Strong, moderate certainty). If on non-formoterol ICS-LABA, add PRN ICS+SABA over SABA alone (Conditional, low certainty).';
           atsDetail = 'MART reduces severe exacerbations (RR 0.68), ED visits/hospitalizations, OCS courses, and serious adverse events across 12 RCTs (n = 17,461). Adding ICS+SABA to ICS-LABA also reduced severe exacerbations (RR 0.78).';
+          notes.push('MART formulation (NAEPP/GINA): typically budesonide-formoterol 80/4.5 mcg (low-dose, Step 3) or 160/4.5 mcg (medium-dose, Step 4); max 12 total puffs/day for ages \u226512. U.S. FDA label still states ICS-formoterol is not indicated for acute bronchospasm.');
           notes.push('NEVER combine an ICS-formoterol reliever with a non-formoterol scheduled ICS-LABA (e.g., salmeterol/vilanterol)—no safety/efficacy data support this.');
           notes.push('Insurance often denies >1 ICS-formoterol inhaler/month due to off-label reliever status in the U.S.; consider prior authorization notes.');
           notes.push('Adding a separate ICS inhaler to scheduled ICS-LABA + SABA creates a 3-inhaler regimen, risking lower adherence and technique errors.');
@@ -1113,12 +1235,20 @@
       });
 
       updateAgeLabels();
+      const showViralElig = (state.age === '0-3' || state.age === '4') && state.pattern === 'viral';
+      document.getElementById('viral-elig-wrap').classList.toggle('hidden', !showViralElig);
+      document.getElementById('chk-viral-elig').checked = !!state.viralEligible;
 
       const res = computeStep();
       const recs = getRecommendations(res);
 
       document.getElementById('result-step-title').textContent = res.label;
-      document.getElementById('result-age-chip').textContent = state.age === '12+' ? '\u226512 yrs' : state.age + ' yrs';
+      document.getElementById('assess-severity').textContent = res.severity;
+      document.getElementById('assess-control').textContent = res.control;
+      document.getElementById('assess-risk').textContent = res.risk;
+      document.getElementById('stepup-remind').classList.toggle('hidden', !res.showStepUpCheck);
+      const ageLabels = { '0-3': '0–3 yrs', '4': '4 yrs', '5': '5 yrs', '6-11': '6–11 yrs', '12-17': '12–17 yrs', '18+': '\u226518 yrs' };
+      document.getElementById('result-age-chip').textContent = ageLabels[state.age] || state.age;
       document.getElementById('result-banner').className = 'result-banner banner-s' + res.step;
 
       document.getElementById('result-drivers').innerHTML = res.drivers
@@ -1163,7 +1293,11 @@
       const pill = e.target.closest('.pill-btn');
       if (pill) {
         state[pill.dataset.field] = pill.dataset.value;
-        renderCalculator();
+        document.getElementById('chk-viral-elig').addEventListener('change', (e) => {
+      state.viralEligible = e.target.checked;
+      renderCalculator();
+    });
+    renderCalculator();
         return;
       }
 
@@ -1204,6 +1338,7 @@
 
     document.getElementById('btn-reset').addEventListener('click', () => {
       Object.assign(state, PRESETS.viral4);
+      state.viralEligible = true;
       renderCalculator();
       showToast('Reset to 4 yo viral-only default');
     });
